@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Giáng Sinh Vui Vẻ 🎄</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #070d1e 0%, #0b1530 58%, #12203e 100%);
+      color: #ffffff;
+      user-select: none;
+    }
+
+    /* Animated spinning flower/music disc icon */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow {
+      animation: spinSlow 4s linear infinite;
+    }
+
+    /* Smooth modal pop-in */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Gentle shake on wrong password */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Blinking typewriter cursor */
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .typing-cursor {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.1em;
+      background: linear-gradient(180deg, #fde047, #4ade80);
+      margin-left: 2px;
+      vertical-align: -0.15em;
+      border-radius: 2px;
+      animation: blinkCursor 0.85s infinite;
+    }
+
+    /* Yellow-to-green glowing gradient text matching the video */
+    .title-gradient {
+      background: linear-gradient(90deg, #fde047 0%, #a3e635 55%, #4ade80 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 12px rgba(163, 230, 53, 0.35));
+    }
+
+    /* Subtle pulse for bottom prompt */
+    @keyframes softFloat {
+      0%, 100% { transform: translateY(0); opacity: 0.9; }
+      50% { transform: translateY(-2px); opacity: 1; }
+    }
+    .animate-soft-float {
+      animation: softFloat 2.4s ease-in-out infinite;
+    }
+
+    /* Heart tile hover/pop animation */
+    @keyframes tilePop {
+      0% { opacity: 0; transform: scale(0.4); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .heart-tile {
+      opacity: 0;
+      animation: tilePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Custom scrollbar for drawer */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="relative w-full h-full overflow-hidden">
+
+  <!-- Background & Main Scene Canvas (Stars, Snow, Christmas Tree, Sparkles, Butterflies) -->
+  <canvas id="sceneCanvas" class="fixed inset-0 w-full h-full block z-0 cursor-pointer"></canvas>
+
+  <!-- Fixed Bright White Snowy Ground / Hill along bottom (~18% height) -->
+  <div class="fixed bottom-0 left-0 right-0 z-10 pointer-events-none" style="height: 18vh; min-height: 112px;">
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-full block">
+      <defs>
+        <linearGradient id="snowHillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f8fbff" />
+          <stop offset="35%" stop-color="#ffffff" />
+          <stop offset="100%" stop-color="#eaf1fb" />
+        </linearGradient>
+      </defs>
+      <path d="M0,48 C280,8 520,66 860,34 C1120,10 1300,42 1440,26 L1440,260 L0,260 Z" fill="url(#snowHillGrad)" />
+    </svg>
+  </div>
+
+  <!-- Top-Right Discreet Edit Icon Button -->
+  <button
+    id="openEditBtn"
+    type="button"
+    aria-label="Tùy chỉnh"
+    class="fixed top-4 right-4 z-50 w-10 h-10 rounded-full bg-slate-900/45 hover:bg-slate-800/70 border border-white/20 backdrop-blur-md flex items-center justify-center text-white/80 hover:text-white transition active:scale-95 shadow-lg"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  </button>
+
+  <!-- Bottom-Left Translucent "Music" Pill Button -->
+  <button
+    id="musicBtn"
+    type="button"
+    class="fixed bottom-4 left-4 z-50 flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full bg-slate-900/35 hover:bg-slate-900/50 border border-white/40 backdrop-blur-md shadow-lg transition active:scale-95"
+  >
+    <span id="musicDisc" class="w-7 h-7 rounded-full bg-gradient-to-tr from-pink-400 via-rose-200 to-white flex items-center justify-center shadow-inner shadow-pink-300/60">
+      <svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a2.5 2.5 0 0 1 2.4 3.2A2.5 2.5 0 0 1 17 8.5a2.5 2.5 0 0 1-1.6 2.3 2.5 2.5 0 0 1-2.4 3.2 2.5 2.5 0 0 1-2 1 2.5 2.5 0 0 1-2-1 2.5 2.5 0 0 1-2.4-3.2A2.5 2.5 0 0 1 5 8.5a2.5 2.5 0 0 1 2.6-3.3A2.5 2.5 0 0 1 12 2zm0 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
+      </svg>
+    </span>
+    <span id="musicText" class="text-sm font-medium text-slate-800/90 tracking-wide">Music</span>
+  </button>
+
+  <!-- SCENE 1: Prompt Centered on White Snow Hill -->
+  <div id="scene1Prompt" class="fixed bottom-[6.2vh] left-0 right-0 z-20 flex justify-center px-4 pointer-events-none">
+    <p class="animate-soft-float text-sm sm:text-base font-medium text-slate-500 tracking-wide text-center">
+      Chạm vào cây thông nhé 🎄
+    </p>
+  </div>
+
+  <!-- SCENE 2: Passcode Modal (ONLY changed part: sleek text password input) -->
+  <div id="scene2Modal" class="fixed inset-0 z-30 hidden items-center justify-center p-4 bg-slate-950/35 backdrop-blur-[2px]">
+    <div id="passCard" class="animate-pop-in w-full max-w-[330px] rounded-[28px] bg-slate-900/72 border border-white/15 backdrop-blur-xl p-6 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.55)] text-center">
+      <h2 class="title-gradient text-2xl sm:text-[26px] font-bold tracking-tight mb-1.5">
+        Nhập pass nha
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-300/90 mb-5">
+        Gợi ý: <span id="hintDisplay" class="text-amber-200 font-semibold">tân đz</span>
+      </p>
+
+      <form id="passForm" class="flex flex-col gap-3" autocomplete="off">
+        <input
+          id="passInput"
+          type="text"
+          placeholder="Nhập mật khẩu..."
+          class="w-full rounded-2xl bg-slate-950/65 border border-emerald-300/30 px-4 py-3 text-center text-sm sm:text-base font-medium text-white placeholder-slate-400/80 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/25 transition"
+        />
+
+        <div id="passError" class="min-h-[18px] text-xs font-medium text-rose-400"></div>
+
+        <button
+          type="submit"
+          class="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-green-400 hover:from-emerald-400 hover:to-green-300 text-slate-950 font-bold py-3 text-sm sm:text-base shadow-[0_0_24px_rgba(74,222,128,0.35)] transition active:scale-95"
+        >
+          Mở khóa
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCENE 3: Greeting Letter Card (Dark emerald translucent card) -->
+  <div id="scene3Modal" class="fixed inset-0 z-30 hidden items-center justify-center p-4 bg-slate-950/35 backdrop-blur-[2px]">
+    <div class="animate-pop-in w-full max-w-[360px] sm:max-w-[400px] rounded-[28px] bg-[#07261e]/82 border border-emerald-400/35 backdrop-blur-xl px-6 py-7 sm:px-8 sm:py-8 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(52,211,153,0.12)] text-center flex flex-col items-center">
+      <h2 class="title-gradient text-2xl sm:text-[26px] font-bold mb-5">
+        Giáng sinh vui vẻ 💚
+      </h2>
+
+      <div class="w-full min-h-[150px] text-center text-white/95 text-[14.5px] sm:text-[15.5px] leading-relaxed font-normal">
+        <span id="letterTyped"></span><span id="letterCursor" class="typing-cursor"></span>
+      </div>
+
+      <button
+        id="closeLetterBtn"
+        type="button"
+        class="mt-6 px-8 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-400 hover:from-emerald-400 hover:to-green-300 text-slate-950 font-bold text-sm shadow-[0_0_20px_rgba(74,222,128,0.35)] transition-all duration-500 opacity-0 pointer-events-none active:scale-95"
+      >
+        Đóng
+      </button>
+    </div>
+  </div>
+
+  <!-- SCENE 4: Heart-Shaped Photo Collage -->
+  <div id="scene4Collage" class="fixed inset-0 z-20 hidden items-center justify-center pb-[14vh] px-3">
+    <div id="heartContainer" class="relative w-full max-w-[360px] sm:max-w-[430px] aspect-square flex items-center justify-center">
+      <!-- Heart tiles and center photo are generated dynamically by JS -->
+    </div>
+  </div>
+
+  <!-- Customization Drawer / Modal -->
+  <div id="editModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="animate-pop-in w-full max-w-md max-h-[88vh] rounded-3xl bg-slate-900/95 border border-white/15 shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <h3 class="text-base font-bold text-amber-300">Tùy chỉnh thiệp Giáng sinh ✨</h3>
+        <button id="closeEditBtn" type="button" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll text-sm">
+        <div>
+          <label for="editPass" class="block text-xs font-medium text-slate-300 mb-1.5">Mật khẩu mở quà</label>
+          <input
+            id="editPass"
+            type="text"
+            class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2.5 text-white focus:outline-none focus:border-emerald-400"
+          />
+        </div>
+
+        <div>
+          <label for="editMessage" class="block text-xs font-medium text-slate-300 mb-1.5">Lời chúc Giáng sinh</label>
+          <textarea
+            id="editMessage"
+            rows="5"
+            class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2.5 text-white leading-relaxed focus:outline-none focus:border-emerald-400"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Tải ảnh cho trái tim (chọn nhiều ảnh)</label>
+          <label class="flex items-center justify-center gap-2 w-full rounded-xl border border-dashed border-emerald-400/50 bg-emerald-950/30 hover:bg-emerald-950/55 py-3 px-4 cursor-pointer transition text-emerald-200 font-medium">
+            <span>📸 Chọn ảnh từ thiết bị</span>
+            <input id="editPhotos" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+          <p id="photoCountNote" class="text-[11px] text-slate-400 mt-1.5">Đang dùng ảnh minh họa mặc định.</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 border-t border-white/10 flex items-center justify-end gap-2">
+        <button id="cancelEditBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/10">Hủy</button>
+        <button id="saveEditBtn" type="button" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default configuration
+    const DEFAULT_PASSWORD = 'tân đz';
+    const DEFAULT_MESSAGE =
+      'Tân xin chúc cậu một mùa Giáng sinh thật ấm áp, bình an và ngập tràn niềm vui. Mong rằng mỗi ngày trôi qua cậu đều luôn mỉm cười, gặp thật nhiều điều may mắn và luôn cảm nhận được sự yêu thương từ những người xung quanh. Dù ngoài kia có lạnh giá hay nhiều bộn bề đến đâu, hãy luôn giữ cho mình một trái tim thật ấm nhé. Chúc cậu Giáng sinh an lành và hạnh phúc thật nhiều! ❤️';
+
+    // Aesthetic SVG data-URI fallback tiles for the heart collage
+    function makePlaceholderTile(c1, c2, emoji, label) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'>
+        <defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='${c1}'/><stop offset='100%' stop-color='${c2}'/>
+        </linearGradient></defs>
+        <rect width='200' height='200' rx='24' fill='url(#g)'/>
+        <circle cx='155' cy='45' r='36' fill='rgba(255,255,255,0.12)'/>
+        <circle cx='40' cy='165' r='44' fill='rgba(255,255,255,0.08)'/>
+        <text x='100' y='108' font-size='56' text-anchor='middle' dominant-baseline='middle'>${emoji}</text>
+        <text x='100' y='162' font-family='Inter, sans-serif' font-size='18' font-weight='600' fill='rgba(255,255,255,0.88)' text-anchor='middle'>${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_PHOTOS = [
+      makePlaceholderTile('#1e3a5f', '#0f766e', '🎄', 'Noel'),
+      makePlaceholderTile('#4c1d95', '#be185d', '✨', 'Ấm áp'),
+      makePlaceholderTile('#064e3b', '#15803d', '🎁', 'Yêu thương'),
+      makePlaceholderTile('#1e293b', '#334155', '❄️', 'Bình an'),
+      makePlaceholderTile('#7c2d12', '#b45309', '⭐', 'Rực rỡ'),
+      makePlaceholderTile('#831843', '#4c1d95', '💚', 'Mãi vui')
+    ];
+
+    const state = {
+      scene: 1, // 1: tree, 2: passcode, 3: letter, 4: heart collage
+      password: DEFAULT_PASSWORD,
+      message: DEFAULT_MESSAGE,
+      photos: [...DEFAULT_PHOTOS],
+      musicOn: false,
+      typingTimer: null
+    };
+
+    // Normalize password: trim, lowercase, strip Vietnamese diacritics
+    function normalizePass(str) {
+      return (str || '')
+        .trim()
+        .toLowerCase()
+        .replace(/đ/g, 'd')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    // DOM refs
+    const canvas = document.getElementById('sceneCanvas');
+    const ctx = canvas.getContext('2d');
+    const scene1Prompt = document.getElementById('scene1Prompt');
+    const scene2Modal = document.getElementById('scene2Modal');
+    const passCard = document.getElementById('passCard');
+    const hintDisplay = document.getElementById('hintDisplay');
+    const passForm = document.getElementById('passForm');
+    const passInput = document.getElementById('passInput');
+    const passError = document.getElementById('passError');
+    const scene3Modal = document.getElementById('scene3Modal');
+    const letterTyped = document.getElementById('letterTyped');
+    const letterCursor = document.getElementById('letterCursor');
+    const closeLetterBtn = document.getElementById('closeLetterBtn');
+    const scene4Collage = document.getElementById('scene4Collage');
+    const heartContainer = document.getElementById('heartContainer');
+
+    const musicBtn = document.getElementById('musicBtn');
+    const musicDisc = document.getElementById('musicDisc');
+    const musicText = document.getElementById('musicText');
+
+    // Edit modal refs
+    const editModal = document.getElementById('editModal');
+    const openEditBtn = document.getElementById('openEditBtn');
+    const closeEditBtn = document.getElementById('closeEditBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const saveEditBtn = document.getElementById('saveEditBtn');
+    const editPass = document.getElementById('editPass');
+    const editMessage = document.getElementById('editMessage');
+    const editPhotos = document.getElementById('editPhotos');
+    const photoCountNote = document.getElementById('photoCountNote');
+    let pendingPhotos = null;
+
+    // Web Audio Music Box Synthesizer (Jingle Bells + We Wish You a Merry Christmas)
+    let audioCtx = null;
+    let musicInterval = null;
+    let noteIndex = 0;
+
+    const N = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, R: 0
+    };
+
+    const CHRISTMAS_SCORE = [
+      // Jingle Bells
+      [N.E5, [N.C4, N.E4, N.G4]], [N.E5], [N.E5], [N.R],
+      [N.E5, [N.C4, N.E4, N.G4]], [N.E5], [N.E5], [N.R],
+      [N.E5, [N.C4, N.E4, N.G4]], [N.G5], [N.C5], [N.D5],
+      [N.E5, [N.C4, N.E4, N.G4]], [N.R], [N.R], [N.R],
+      [N.F5, [N.F4, N.A4]], [N.F5], [N.F5], [N.F5],
+      [N.F5, [N.C4, N.E4, N.G4]], [N.E5], [N.E5], [N.E5],
+      [N.E5, [N.D4, N.G4]], [N.D5], [N.D5], [N.E5],
+      [N.D5, [N.G4, N.B4]], [N.R], [N.G5], [N.R],
+      // We Wish You a Merry Christmas
+      [N.G4, [N.C4, N.E4, N.G4]], [N.C5], [N.C5], [N.D5],
+      [N.C5, [N.F4, N.A4]], [N.B4], [N.A4], [N.A4],
+      [N.A4, [N.D4, N.F4]], [N.D5], [N.D5], [N.E5],
+      [N.D5, [N.G4, N.B4]], [N.C5], [N.B4], [N.G4],
+      [N.G4, [N.C4, N.E4, N.G4]], [N.E5], [N.E5], [N.F5],
+      [N.E5, [N.F4, N.A4]], [N.D5], [N.C5], [N.A4],
+      [N.G4, [N.G4, N.B4]], [N.G4], [N.A4], [N.D5],
+      [N.B4, [N.C4, N.E4, N.G4]], [N.C5], [N.R], [N.R]
+    ];
+
+    function playBell(freq, dur = 0.72, vol = 0.065) {
+      if (!audioCtx || !freq) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const harm = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const harmGain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      harm.type = 'triangle';
+      harm.frequency.setValueAtTime(freq * 2, now);
+      harmGain.gain.setValueAtTime(0.16, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(gain);
+      harm.connect(harmGain);
+      harmGain.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      harm.start(now);
+      osc.stop(now + dur + 0.04);
+      harm.stop(now + dur + 0.04);
+    }
+
+    function playChord(notes) {
+      if (!audioCtx || !notes) return;
+      const now = audioCtx.currentTime;
+      notes.forEach((f) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.02, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.2);
+      });
+    }
+
+    function toggleMusic(forceState) {
+      const next = typeof forceState === 'boolean' ? forceState : !state.musicOn;
+      state.musicOn = next;
+
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+
+      if (next) {
+        musicDisc.classList.add('spin-slow');
+        musicText.textContent = 'Music';
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const step = () => {
+            if (!state.musicOn) return;
+            const [mel, chord] = CHRISTMAS_SCORE[noteIndex % CHRISTMAS_SCORE.length];
+            if (chord) playChord(chord);
+            if (mel) playBell(mel);
+            noteIndex++;
+          };
+          step();
+          musicInterval = setInterval(step, 300);
+        } catch (_) {}
+      } else {
+        musicDisc.classList.remove('spin-slow');
+        musicText.textContent = 'Music';
+      }
+    }
+
+    musicBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMusic();
+    });
+
+    // Auto-start music on first user gesture anywhere
+    document.addEventListener('pointerdown', () => {
+      if (!state.musicOn && !audioCtx) toggleMusic(true);
+    }, { once: true });
+
+    // Scene switching
+    function setScene(num) {
+      state.scene = num;
+
+      scene1Prompt.classList.toggle('hidden', num !== 1);
+      scene1Prompt.classList.toggle('flex', num === 1);
+
+      scene2Modal.classList.toggle('hidden', num !== 2);
+      scene2Modal.classList.toggle('flex', num === 2);
+
+      scene3Modal.classList.toggle('hidden', num !== 3);
+      scene3Modal.classList.toggle('flex', num === 3);
+
+      scene4Collage.classList.toggle('hidden', num !== 4);
+      scene4Collage.classList.toggle('flex', num === 4);
+
+      if (num === 2) {
+        hintDisplay.textContent = state.password;
+        passError.textContent = '';
+        passInput.value = '';
+        setTimeout(() => passInput.focus(), 120);
+      } else if (num === 3) {
+        startTypewriter();
+      } else if (num === 4) {
+        buildHeartCollage();
+      }
+    }
+
+    // Passcode validation
+    passForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (normalizePass(passInput.value) && normalizePass(passInput.value) === normalizePass(state.password)) {
+        passError.textContent = '';
+        spawnBurst(W / 2, H / 2, 48);
+        setScene(3);
+      } else {
+        passError.textContent = 'Sai mật khẩu rồi, thử lại nhé!';
+        passCard.classList.remove('animate-shake');
+        void passCard.offsetWidth;
+        passCard.classList.add('animate-shake');
+        passInput.focus();
+        passInput.select();
+      }
+    });
+
+    // Typewriter effect for Scene 3
+    function startTypewriter() {
+      if (state.typingTimer) clearInterval(state.typingTimer);
+      letterTyped.textContent = '';
+      letterCursor.style.display = 'inline-block';
+      closeLetterBtn.classList.add('opacity-0', 'pointer-events-none');
+
+      const text = state.message;
+      let i = 0;
+      state.typingTimer = setInterval(() => {
+        if (i < text.length) {
+          letterTyped.textContent += text[i];
+          i++;
+        } else {
+          clearInterval(state.typingTimer);
+          state.typingTimer = null;
+          closeLetterBtn.classList.remove('opacity-0', 'pointer-events-none');
+        }
+      }, 32);
+    }
+
+    closeLetterBtn.addEventListener('click', () => {
+      setScene(4);
+    });
+
+    // Symmetrical heart grid pattern (1 = tile, 0 = empty, 2 = center featured)
+    const HEART_GRID = [
+      [0, 1, 1, 0, 0, 1, 1, 0],
+      [1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 1, 1, 2, 2, 1, 1, 1],
+      [0, 1, 1, 2, 2, 1, 1, 0],
+      [0, 0, 1, 1, 1, 1, 0, 0],
+      [0, 0, 0, 1, 1, 0, 0, 0]
+    ];
+
+    function buildHeartCollage() {
+      heartContainer.innerHTML = '';
+      const cols = 8;
+      const rows = 7;
+      const photos = state.photos.length ? state.photos : DEFAULT_PHOTOS;
+      let tileIdx = 0;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = HEART_GRID[r][c];
+          if (cell === 1) {
+            const img = document.createElement('img');
+            img.src = photos[tileIdx % photos.length];
+            img.alt = 'memory';
+            img.className = 'heart-tile absolute rounded-lg object-cover border border-white/25 shadow-md';
+            img.style.width = '10.8%';
+            img.style.height = '10.8%';
+            img.style.left = (c * 12.2 + 1.5) + '%';
+            img.style.top = (r * 12.5 + 6) + '%';
+            img.style.animationDelay = (tileIdx * 28) + 'ms';
+            heartContainer.appendChild(img);
+            tileIdx++;
+          }
+        }
+      }
+
+      // Featured center photo
+      const center = document.createElement('img');
+      center.src = photos[0];
+      center.alt = 'featured';
+      center.className = 'heart-tile absolute rounded-2xl object-cover border-2 border-white shadow-[0_0_28px_rgba(255,255,255,0.55)] z-10';
+      center.style.width = '28%';
+      center.style.height = '28%';
+      center.style.left = '36%';
+      center.style.top = '34%';
+      center.style.animationDelay = '180ms';
+      heartContainer.appendChild(center);
+    }
+
+    // Customization drawer handlers
+    openEditBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      editPass.value = state.password;
+      editMessage.value = state.message;
+      pendingPhotos = null;
+      photoCountNote.textContent = state.photos === DEFAULT_PHOTOS
+        ? 'Đang dùng ảnh minh họa mặc định.'
+        : `Đang dùng ${state.photos.length} ảnh đã tải lên.`;
+      editModal.classList.remove('hidden');
+      editModal.classList.add('flex');
+    });
+
+    function closeEditModal() {
+      editModal.classList.add('hidden');
+      editModal.classList.remove('flex');
+    }
+
+    closeEditBtn.addEventListener('click', closeEditModal);
+    cancelEditBtn.addEventListener('click', closeEditModal);
+
+    editPhotos.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const loaded = [];
+      let done = 0;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          loaded.push(ev.target.result);
+          done++;
+          if (done === files.length) {
+            pendingPhotos = loaded;
+            photoCountNote.textContent = `Đã chọn ${loaded.length} ảnh mới (bấm Lưu thay đổi để áp dụng).`;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    saveEditBtn.addEventListener('click', () => {
+      const nextPass = editPass.value.trim();
+      const nextMsg = editMessage.value.trim();
+      if (nextPass) state.password = nextPass;
+      if (nextMsg) state.message = nextMsg;
+      if (pendingPhotos && pendingPhotos.length) state.photos = pendingPhotos;
+      hintDisplay.textContent = state.password;
+      if (state.scene === 3) startTypewriter();
+      if (state.scene === 4) buildHeartCollage();
+      closeEditModal();
+    });
+
+    // =========================================================================
+    // CANVAS RENDERING: Stars, Snow, Dense Sparkling Tree, Neon Butterflies
+    // =========================================================================
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    let stars = [];
+    let snow = [];
+    let treeDots = [];
+    let giftsDots = [];
+    let bursts = [];
+    let butterflies = [];
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initSceneElements();
+    }
+
+    function initSceneElements() {
+      // Twinkling background stars
+      stars = Array.from({ length: 130 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.85,
+        r: Math.random() * 1.4 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.03
+      }));
+
+      // Falling snow particles
+      snow = Array.from({ length: 95 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2.2 + 0.8,
+        vy: 0.45 + Math.random() * 1.15,
+        vx: -0.35 + Math.random() * 0.7,
+        alpha: 0.35 + Math.random() * 0.55
+      }));
+
+      // Dense sparkling Christmas tree
+      treeDots = [];
+      const treeTopY = H * 0.14;
+      const treeBottomY = H * 0.81;
+      const treeHeight = treeBottomY - treeTopY;
+      const maxRadius = Math.min(W * 0.39, treeHeight * 0.48);
+      const centerX = W / 2;
+      const dotCount = W < 500 ? 1800 : 2400;
+
+      const palette = [
+        '#10b981', '#34d399', '#6ee7b7', '#059669',
+        '#ffffff', '#fde68a', '#facc15', '#f472b6'
+      ];
+
+      for (let i = 0; i < dotCount; i++) {
+        const t = Math.pow(Math.random(), 0.76); // denser near lower branches
+        const y = treeTopY + t * treeHeight;
+        // Layered pine silhouette
+        const wave = 1 + 0.14 * Math.sin(t * Math.PI * 10);
+        const halfW = t * maxRadius * wave;
+        const x = centerX + (Math.random() * 2 - 1) * halfW;
+        const isOrnament = Math.random() < 0.14;
+        const color = isOrnament
+          ? (Math.random() < 0.45 ? '#fde68a' : (Math.random() < 0.5 ? '#f472b6' : '#ffffff'))
+          : palette[Math.floor(Math.random() * 5)];
+
+        treeDots.push({
+          x,
+          y,
+          r: isOrnament ? (Math.random() * 2.2 + 1.3) : (Math.random() * 1.5 + 0.5),
+          color,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.03 + Math.random() * 0.055,
+          glow: isOrnament
+        });
+      }
+
+      // Colorful sparkling dots at the base representing gift boxes
+      giftsDots = [];
+      const giftColors = ['#f472b6', '#facc15', '#38bdf8', '#4ade80', '#fb7185', '#ffffff'];
+      for (let i = 0; i < 240; i++) {
+        const spread = (Math.random() * 2 - 1) * maxRadius * 0.78;
+        giftsDots.push({
+          x: centerX + spread,
+          y: treeBottomY - 12 + Math.random() * 28,
+          r: Math.random() * 2.1 + 0.7,
+          color: giftColors[Math.floor(Math.random() * giftColors.length)],
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.04 + Math.random() * 0.05
+        });
+      }
+
+      // Neon-dotted butterflies (blue, pink/magenta, golden-yellow)
+      butterflies = [
+        { x: W * 0.14, y: H * 0.40, vx: 0.32, vy: -0.18, color: '#38bdf8', scale: 0.9, phase: 0 },
+        { x: W * 0.18, y: H * 0.32, vx: 0.28, vy: 0.14, color: '#fde047', scale: 0.78, phase: 1.8 },
+        { x: W * 0.85, y: H * 0.46, vx: -0.34, vy: -0.15, color: '#e879f9', scale: 0.92, phase: 3.1 }
+      ];
+    }
+
+    function spawnBurst(x, y, count = 36) {
+      const colors = ['#fde047', '#4ade80', '#ffffff', '#f472b6', '#38bdf8'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+        const speed = 1.6 + Math.random() * 4.2;
+        bursts.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          r: 1.2 + Math.random() * 2.2,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    function drawStarTopper(cx, cy, t) {
+      const pulse = 1 + 0.08 * Math.sin(t * 0.06);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(pulse, pulse);
+
+      // Soft golden halo
+      const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
+      grad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      grad.addColorStop(0.4, 'rgba(250, 204, 21, 0.45)');
+      grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5-point glowing star
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const angle = (Math.PI / 5) * i - Math.PI / 2;
+        const r = i % 2 === 0 ? 16 : 6.5;
+        const px = Math.cos(angle) * r;
+        const py = Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawNeonButterfly(b, t) {
+      const flap = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.08 + b.phase));
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(b.scale, b.scale);
+      ctx.fillStyle = b.color;
+      ctx.shadowColor = b.color;
+      ctx.shadowBlur = 12;
+
+      // Dotted wing contour
+      for (let side of [-1, 1]) {
+        for (let i = 0; i < 14; i++) {
+          const a = (i / 13) * Math.PI;
+          const rx = side * Math.sin(a) * 20 * flap;
+          const ry = -Math.cos(a) * 14 - 4;
+          ctx.beginPath();
+          ctx.arc(rx, ry, i % 3 === 0 ? 1.8 : 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 9) * Math.PI;
+          const rx = side * Math.sin(a) * 14 * flap;
+          const ry = Math.cos(a) * 11 + 6;
+          ctx.beginPath();
+          ctx.arc(rx, ry, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // Body glow dots
+      ctx.fillStyle = '#ffffff';
+      for (let y = -8; y <= 8; y += 4) {
+        ctx.beginPath();
+        ctx.arc(0, y, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    let frame = 0;
+    function animate() {
+      frame++;
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle emerald glow behind the tree on Scene 1
+      if (state.scene === 1) {
+        const bgGlow = ctx.createRadialGradient(W / 2, H * 0.5, 10, W / 2, H * 0.5, Math.min(W, H) * 0.52);
+        bgGlow.addColorStop(0, 'rgba(16, 185, 129, 0.16)');
+        bgGlow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        ctx.fillStyle = bgGlow;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Twinkling stars
+      stars.forEach((s) => {
+        const a = 0.25 + 0.75 * Math.abs(Math.sin(frame * s.speed + s.phase));
+        ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Scene 1: Sparkling Christmas tree + gifts + golden star topper
+      if (state.scene === 1) {
+        treeDots.forEach((d) => {
+          const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(frame * d.speed + d.phase));
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = d.color;
+          if (d.glow) {
+            ctx.shadowColor = d.color;
+            ctx.shadowBlur = 7;
+          } else {
+            ctx.shadowBlur = 0;
+          }
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.shadowBlur = 0;
+
+        giftsDots.forEach((g) => {
+          const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(frame * g.speed + g.phase));
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = g.color;
+          ctx.beginPath();
+          ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        drawStarTopper(W / 2, H * 0.14 - 4, frame);
+      }
+
+      // Neon butterflies floating in every scene
+      butterflies.forEach((b) => {
+        b.x += b.vx + Math.sin(frame * 0.02 + b.phase) * 0.25;
+        b.y += b.vy + Math.cos(frame * 0.025 + b.phase) * 0.25;
+        if (b.x < -30) b.x = W + 30;
+        if (b.x > W + 30) b.x = -30;
+        if (b.y < 40) b.vy = Math.abs(b.vy);
+        if (b.y > H * 0.72) b.vy = -Math.abs(b.vy);
+        drawNeonButterfly(b, frame);
+      });
+
+      // Falling snow
+      ctx.shadowBlur = 0;
+      snow.forEach((s) => {
+        s.y += s.vy;
+        s.x += s.vx + Math.sin(frame * 0.015 + s.r) * 0.2;
+        if (s.y > H) {
+          s.y = -6;
+          s.x = Math.random() * W;
+        }
+        if (s.x < -10) s.x = W + 10;
+        if (s.x > W + 10) s.x = -10;
+        ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Sparkle bursts
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const p = bursts[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.026;
+        if (p.life <= 0) {
+          bursts.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(animate);
+    }
+
+    // Tap/click on the tree in Scene 1
+    canvas.addEventListener('click', (e) => {
+      if (state.scene === 1) {
+        spawnBurst(e.clientX, e.clientY, 42);
+        setTimeout(() => setScene(2), 260);
+      }
+    });
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('load', () => {
+      resize();
+      animate();
+    });
+  </script>
+</body>
+</html>
